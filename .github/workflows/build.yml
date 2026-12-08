@@ -4,13 +4,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 25
+      - name: Remove Apoli integration
+        run: |
+          sed -i '/io.github.apace100:apoli/d' common/build.gradle fabric/build.gradle neoforge/build.gradle
+          sed -i '/compat\.apoli\./d' common/src/main/resources/artifacts.common.mixins.json
+          rm -rf common/src/main/java/artifacts/mixin/compat/apoli
+          sed -i "s/includeGroupAndSubgroups 'io.github'/includeGroup 'unused'/" buildSrc/src/main/groovy/multiloader-common.gradle
       - run: bash gradlew :fabric:build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: artifacts-fabric-26.2
           path: fabric/build/libs/*.jar
